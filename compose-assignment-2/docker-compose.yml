@@ -2,14 +2,11 @@
 
 services:
   drupal:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: drupal:8
+    image: drupal:10-apache
     ports:
       - 8080:80
     volumes:
-      - /var/www/html/module
+      - /var/www/html/modules
       - /var/www/html/profiles
       - /var/www/html/themes
       - /var/www/html/sites
@@ -18,7 +15,13 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: example
+      - POSTGRES_PASSWORD_FILE=/run/secrets/psql-pw
+    secrets:
+      - psql-pw
     volumes:
       - /var/lib/postgresql/data
     restart: always
+
+secrets:
+  psql-pw:
+    external: true
